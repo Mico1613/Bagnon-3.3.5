@@ -57,11 +57,14 @@ function SortButton:New(frameID, parent)
 end
 
 function SortButton:OnClick(button)
+	local frame = self:GetParent()
+	if not Bagnon.Sorting:CanRun(frame:GetItemFrame()) then
+		self:SetChecked(nil)
+		return
+	end
+
 	self:SetChecked(true)
 	self:RegisterMessage('SORTING_STATUS')
-
-	local frame = self:GetParent()
-	-- frame:IsCached ?
 	frame:SortItems()
 end
 

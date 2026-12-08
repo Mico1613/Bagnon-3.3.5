@@ -34,7 +34,7 @@ end
 --[[ Process ]]--
 
 function Sort:Start(itemFrame)
-  if not self:CanRun() then
+  if not self:CanRun(itemFrame) then
     return
   end
 
@@ -48,7 +48,7 @@ function Sort:Start(itemFrame)
 end
 
 function Sort:Run()
-  if self:CanRun() then
+  if self:CanRun(self.itemFrame) then
     ClearCursor()
     self:Iterate()
   else
@@ -204,8 +204,22 @@ function Sort:GetOrder(spaces, family)
   return order, slots
 end
 
-function Sort:CanRun()
-  return not InCombatLockdown() and not UnitIsDead('player')
+function Sort:CanRun(itemFrame)
+  if InCombatLockdown() or UnitIsDead('player') or not itemFrame:IsVisible() then
+    return false
+  end
+
+  -- Guild bank tabs are not containers that PickupContainerItem can address.
+  if not itemFrame.GetVisibleBags or itemFrame:IsCached() then
+    return false
+  end
+
+  for _, bag in itemFrame:GetVisibleBags() do
+    if itemFrame:IsBagSlotCached(bag) then
+      return false
+    end
+  end
+  return true
 end
 
 function Sort:FitsIn(id, family)
